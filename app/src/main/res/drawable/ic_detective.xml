@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ねずみの顔と虫めがね。108dp の安全領域(中央66dp)に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#8F6543" android:pathData="M25,40 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z M57,40 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" />
+    <path android:fillColor="#F3B7A2" android:pathData="M29.500,40 a6.500,6.500 0 1,0 13,0 a6.500,6.500 0 1,0 -13,0 Z M61.500,40 a6.500,6.500 0 1,0 13,0 a6.500,6.500 0 1,0 -13,0 Z" />
+    <path android:fillColor="#B98A63" android:pathData="M27,59 a25,21 0 1,0 50,0 a25,21 0 1,0 -50,0 Z" />
+    <path android:fillColor="#FBEEDD" android:pathData="M40,69 a12,9 0 1,0 24,0 a12,9 0 1,0 -24,0 Z" />
+    <path android:fillColor="#E4572E" android:pathData="M50,36 L39,29 V42 Z M54,36 L65,29 V42 Z" />
+    <path android:fillColor="#2B2320" android:pathData="M37,57 a3.500,3.500 0 1,0 7,0 a3.500,3.500 0 1,0 -7,0 Z" />
+    <path android:fillColor="#8C3B34" android:pathData="M48,64 a4,3 0 1,0 8,0 a4,3 0 1,0 -8,0 Z" />
+    <path android:strokeColor="#FFD166" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M72,69 L82,81" />
+    <path android:fillColor="#EAF4EF" android:strokeColor="#FFD166" android:strokeWidth="4" android:pathData="M53,58 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 Z" />
+    <path android:fillColor="#2B2320" android:pathData="M58.500,58 a5.500,5.500 0 1,0 11,0 a5.500,5.500 0 1,0 -11,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M64,55.500 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+</vector>

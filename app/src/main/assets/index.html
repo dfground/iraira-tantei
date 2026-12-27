@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>イライラたんてい</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#1f5a4c;--deep:#143d33;--ink:#23312c;--red:#e4572e;--redd:#a93a18;--sun:#ffd166;--mint:#dcebe2;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.9 sans-serif;word-break:auto-phrase;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+h1,h2,p,ol{margin:0}h1,h2,b{font-weight:800}ol{padding:0;list-style:none}
+rt{font-size:.52em;font-weight:500}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.go{background:var(--red);color:#fff;font-weight:800;font-size:20px;min-height:58px;padding:2px 28px;border-radius:29px;box-shadow:0 4px 0 var(--redd);text-align:center}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--redd)}
+#home{max-width:1000px;margin:auto;padding:16px 16px 32px;color:#fff}
+.hero{display:flex;align-items:center;gap:12px}.hero svg{flex:none;width:clamp(104px,26vw,200px)}
+.hero h1{font-size:clamp(28px,7.6vw,54px);line-height:1.25}
+.grp h2{font-size:22px;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:6px}
+.cards button{background:var(--w);color:var(--ink);border-radius:18px;overflow:hidden;padding:0;box-shadow:0 5px 0 var(--deep);font-weight:800;font-size:20px}
+.cards svg{display:block;width:100%}.cards span{display:block;padding:4px 14px 8px}
+#ver{text-align:right;font-size:14px;margin-top:14px}
+#play{min-height:100%;max-width:760px;margin:auto;padding:8px 12px 20px;display:flex;flex-direction:column;gap:10px}
+#play header{display:flex;align-items:center;gap:12px;color:#fff}
+#back{background:var(--w);width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center}
+#play h1{font-size:20px;line-height:1.7;flex:1}
+#dots{display:flex;gap:5px}#dots i{width:9px;height:9px;border-radius:50%;background:#ffffff55}#dots i.on{background:var(--sun)}
+#stage{border-radius:20px;overflow:hidden;line-height:0;background:var(--deep)}#stage>svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.spot{cursor:pointer}.spot circle{fill:transparent}
+.spot.hint circle{stroke:#fff;stroke-width:4;stroke-dasharray:9 8;animation:pulse 1.2s infinite}
+.found circle{stroke:var(--sun);stroke-width:4}
+@keyframes pulse{50%{stroke-opacity:.25}}
+#panel{background:var(--w);border-radius:20px;padding:12px 16px 18px;display:grid;gap:12px;align-content:start}
+#panel h2{font-size:21px;line-height:1.8}
+.notes{display:grid;gap:6px}.notes li{background:var(--mint);border-radius:12px;padding:3px 12px 5px;font-size:17px;line-height:1.8}
+.notes li.empty{background:none;border:2px dashed #a9c2b6;color:#5b7168}
+.notes li.look{background:var(--sun)}
+.minds{display:grid;grid-template-columns:1fr 1fr;gap:10px}.minds div{background:var(--mint);border-radius:22px;padding:4px 10px 8px;text-align:center;font-weight:800;line-height:1.8}
+.minds .look{background:var(--sun)}
+.minds small{display:block;font-weight:500;font-size:14px}
+.pick{display:grid;gap:10px}
+.pick button{background:#f3f7f4;border:3px solid #8db3a2;border-radius:16px;padding:6px 14px 8px;min-height:58px;font-weight:800;line-height:1.8}
+.pick button:active{background:var(--sun)}.pick button.no{opacity:.5;border-style:dashed}
+.temp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end}
+.temp button{border-radius:12px;text-align:center;font-weight:800;font-size:22px;padding:0;color:var(--ink);line-height:1.2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.temp button:nth-child(1){height:56px;background:#a9d6c0}.temp button:nth-child(2){height:70px;background:#d5e08a}.temp button:nth-child(3){height:84px;background:#ffd166}.temp button:nth-child(4){height:98px;background:#fb9a5b}.temp button:nth-child(5){height:112px;background:#e4572e;color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:15px}
+.bar{height:26px;border-radius:13px;background:#e6ece8;overflow:hidden}.bar i{display:block;height:100%;border-radius:13px;background:var(--red);transition:width 1s,background 1s}
+.say{background:var(--sun);border-radius:14px;padding:5px 14px 8px;font-weight:800;line-height:1.8}
+#panel .go{justify-self:center}
+@media(min-width:900px) and (orientation:landscape){#play{max-width:1240px;padding:8px 20px 20px}#cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}#stage{position:sticky;top:8px}}
+@media not all and (min-width:900px) and (orientation:landscape){#cols{display:grid;gap:10px}#cols>*{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="home">
+ <div class="hero"><svg viewBox="0 0 150 150" aria-hidden="true" id="logo"></svg><div><h1>イライラ<br>たんてい</h1></div></div>
+ <p data-r="お{姉|ねえ}ちゃんねずみが、イライラしている。{本当|ほんとう}の{原因|げんいん}を、{見|み}つけよう。"></p>
+ <div id="groups"></div><p id="ver"></p>
+</main>
+<main id="play" hidden>
+ <header><button id="back" aria-label="もどる"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4l-8 8l8 8" fill="none" stroke="#143d33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="title"></h1><div id="dots" aria-hidden="true"></div></header>
+ <div id="cols"><div id="stage"></div><section id="panel" aria-live="polite"></section></div>
+</main>
+<script src="cases.js"></script><script src="scenes.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const rb = s => s.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
+const plain = s => s.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const STEPS = ['look', 'temp', 'cause', 'calm', 'words', 'after', 'ahead', 'talk'];
+let c, step, found, temp, hintTimer, misses;
+
+document.querySelectorAll('[data-r]').forEach(e => e.innerHTML = rb(e.dataset.r));
+$('#logo').innerHTML = mouse('sis', 66, 142, 'calm', { scale: 1.12 }) + '<path d="M108 108L132 136" stroke="#ffd166" stroke-width="11" stroke-linecap="round"/><circle cx="92" cy="90" r="25" fill="#ffffff66" stroke="#ffd166" stroke-width="7"/>';
+$('#groups').innerHTML = [['body', '{体|からだ}の{事件|じけん}'], ['heart', '{心|こころ}の{事件|じけん}']].map(([g, t]) => `<section class="grp"><h2>${rb(t)}</h2><div class="cards">${CASES.map((x, i) => x.group !== g ? '' : `<button data-case="${i}"><svg viewBox="0 0 400 260" aria-hidden="true">${SCENES[x.id]('angry', new Set()).svg}</svg><span>${rb(x.title)}</span></button>`).join('')}</div></section>`).join('');
+document.querySelectorAll('[data-case]').forEach(b => b.onclick = () => start(+b.dataset.case));
+try { const v = window.Android && Android.getVersion(); if (v) $('#ver').textContent = 'v' + v; } catch (e) {}
+
+function show(id) { for (const x of ['home', 'play']) $('#' + x).hidden = x !== id; scrollTo(0, 0); }
+function home() { clearTimeout(hintTimer); show('home'); }
+function start(i) { c = CASES[i]; found = new Set(); misses = 0; $('#title').innerHTML = rb(c.title); show('play'); look(); }
+function at(s) { step = s; clearTimeout(hintTimer); $('#dots').innerHTML = STEPS.map((_, i) => `<i class="${i <= STEPS.indexOf(s) ? 'on' : ''}"></i>`).join(''); }
+function draw(st, spots) {
+  const s = SCENES[c.id](st, found);
+  $('#stage').innerHTML = `<svg viewBox="0 0 400 260" role="${spots ? 'group' : 'img'}" aria-label="${plain(c.title)}の絵">${s.svg}${spots ? c.clues.map(k => { const p = s.spots[k.id]; return `<g class="spot ${found.has(k.id) ? 'found' : ''}" data-clue="${k.id}" role="button" tabindex="0" aria-label="手がかり"><circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/></g>`; }).join('') : ''}</svg>`;
+}
+function panel(html) { $('#panel').innerHTML = html; const top = $('#panel').getBoundingClientRect().top; if (top < 0) scrollTo(0, 0); }
+const h = t => `<h2>${rb(t)}</h2>`, next = (t = 'つぎへ') => `<button class="go" id="next">${rb(t)}</button>`;
+const notes = (mark, list = c.clues) => `<ol class="notes">${list.map(k => found.has(k.id) ? `<li class="${mark === k.id ? 'look' : ''}">${rb(k.text)}</li>` : '<li class="empty">？</li>').join('')}</ol>`;
+const picks = a => `<div class="pick">${a.map(([i, t]) => `<button data-i="${i}">${rb(t)}</button>`).join('')}</div>`;
+const onPick = fn => document.querySelectorAll('#panel [data-i]').forEach(b => b.onclick = () => fn(+b.dataset.i, b));
+const order = a => mix(a.map((x, i) => [i, x.t || x.label]));
+
+// 1. 調べる ---
+function look(msg) {
+  at('look'); draw('angry', true);
+  const all = found.size === 3;
+  panel(`<p>${rb(c.intro)}</p>` + (all ? '' : h('{絵|え}の{中|なか}をタップして、{手|て}がかりを3つ{見|み}つけよう。')) + notes() + (msg ? `<p class="say">${rb(msg)}</p>` : '') + (all ? next() : ''));
+  if (all) { $('#next').onclick = thermo; return; }
+  const hint = () => document.querySelectorAll('.spot:not(.found)').forEach(e => e.classList.add('hint'));
+  if (misses >= 2) hint(); else hintTimer = setTimeout(hint, 12000);
+  document.querySelectorAll('.spot').forEach(e => {
+    const hit = ev => { ev.stopPropagation(); if (!found.has(e.dataset.clue)) { found.add(e.dataset.clue); misses = 0; look(); } };
+    e.onclick = hit; e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hit(ev); } };
+  });
+  $('#stage>svg').onclick = () => { misses++; look('そこには{何|なに}もなさそう。ほかも{調|しら}べてみよう。'); };
+}
+// 2. 温度計 ---
+function thermo() {
+  at('temp'); draw('angry');
+  panel(h('お{姉|ねえ}ちゃんのイライラは、いくつだと{思|おも}う？') + `<div class="temp">${[1, 2, 3, 4, 5].map(i => `<button data-i="${i}">${i}</button>`).join('')}</div><p class="ends"><span>${rb('ちょっと')}</span><span>${rb('{大|だい}ばくはつ')}</span></p>`);
+  onPick(i => {
+    temp = i;
+    panel(h(`{探偵|たんてい}の{見立|みた}ては、${i}。`) + bar(i) + `<p>${rb(i <= 2 ? '1か2なら、「まあいっか」と{流|なが}せることもあるよ。' : i === 3 ? '3なら、{少|すこ}し{落|お}ち{着|つ}くと{話|はな}しやすいよ。' : '4か5なら、{話|はな}す{前|まえ}に、まず{落|お}ち{着|つ}こう。')}</p><p>${rb('{感|かん}じ{方|かた}は、{人|ひと}によってちがう。まちがいはないよ。')}</p>` + next());
+    $('#next').onclick = () => cause();
+  });
+}
+const bar = n => `<div class="bar" role="img" aria-label="イライラ ${n}"><i style="width:${n * 20}%;background:${['#7cc3a2', '#bccb5c', '#ffd166', '#fb9a5b', '#e4572e'][n - 1]}"></i></div>`;
+const minds = mark => c.group !== 'heart' ? '' : `<div class="minds">${c.clues.filter(k => k.mind).map((k, i) => `<div class="${mark === k.id ? 'look' : ''}"><small>${rb((i ? c.who : 'お{姉|ねえ}ちゃん') + 'の{頭|あたま}の{中|なか}')}</small>${rb(k.mind)}</div>`).join('')}</div>`;
+// 3. 原因を当てる ---
+function cause() {
+  at('cause'); draw('angry');
+  const list = order(c.cause), out = new Set();
+  const view = wrong => {
+    panel(h('イライラの{本当|ほんとう}の{原因|げんいん}は、どれ？') + minds(wrong && wrong.clue) + notes(wrong && wrong.clue, c.clues.filter(k => !k.mind)) + (wrong ? `<p class="say">${rb(wrong.no)}</p>` : '') + picks(list));
+    document.querySelectorAll('#panel [data-i]').forEach(b => { if (out.has(+b.dataset.i)) { b.classList.add('no'); b.disabled = true; } });
+    onPick(i => {
+      if (i) { out.add(i); view(c.cause[i]); return; }
+      panel(h('{名推理|めいすいり}！') + `<p class="say">${rb(c.cause[0].t)}</p>` + (c.group === 'heart' ? minds() + `<p>${rb('{言|い}っていないことは、{相手|あいて}には{見|み}えないんだね。')}</p>` : `<p>${rb(`${c.who}のせいではなくて、{体|からだ}がつらかったんだね。`)}</p>`) + next());
+      $('#next').onclick = calm;
+    });
+  };
+  view();
+}
+// 4. 落ち着く方法を選ぶ ---
+function calm() {
+  at('calm'); draw('angry');
+  panel(h('{話|はな}す{前|まえ}に、どうやって{落|お}ち{着|つ}く？') + bar(temp) + picks(CALM.map((x, i) => [i, x.label])));
+  onPick(i => {
+    const after = Math.max(1, temp - 2);
+    draw('calm');
+    panel(h(CALM[i].done) + bar(temp) + `<p>${rb(after < temp ? 'イライラが、{少|すこ}し{下|さ}がった。' : 'もう、{落|お}ち{着|つ}いているね。')}</p><p class="say">${rb(c.still)}</p>` + next('{一言|ひとこと}をえらぶ'));
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('.bar'); if (b) b.outerHTML = bar(after); }));
+    $('#next').onclick = words;
+  });
+}
+// 5. 一言を選ぶ ---
+function words() {
+  at('words'); draw('calm');
+  panel(h(`${c.who}に、{何|なん}と{言|い}う？`) + picks(order(c.words)));
+  onPick(after);
+}
+// 6. その後 ---
+function after(i) {
+  const w = c.words[i];
+  at('after'); draw(w.maa ? 'maa' : w.k);
+  panel(`<p class="say">${rb(w.k === 'silent' ? w.t : `「${w.t}」`)}</p><p>${rb(w.after)}</p>` + (w.note ? `<p>${rb(w.note)}</p>` : '') + next(w.k === 'good' ? 'つぎへ' : '{時間|じかん}をもどす'));
+  $('#next').onclick = w.k === 'good' ? () => ahead(w) : words;
+}
+// 7. 先に言っておくなら ---
+function ahead(w) {
+  at('ahead');
+  const list = order(c.ahead);
+  const view = no => {
+    panel(h('つぎは、イライラする{前|まえ}に、どうする？') + (no ? `<p class="say">${rb(no)}</p>` : '') + picks(list));
+    onPick(i => { if (i) view(c.ahead[i].no); else talk(); });
+  };
+  view();
+}
+// 8. 親子の質問 ---
+function talk() {
+  at('talk');
+  panel(h('{事件|じけん}、{解決|かいけつ}！') + `<p class="say">${rb(c.ahead[0].t)}</p><p>${rb('{家族|かぞく}と{話|はな}してみよう。')}</p>` + h(c.talk) + next('ほかの{事件|じけん}へ'));
+  $('#next').onclick = home;
+}
+$('#back').onclick = home;
+window.appBack = () => { if (!$('#home').hidden) return false; home(); return true; };
+</script></body></html>
