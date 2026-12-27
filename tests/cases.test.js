@@ -21,7 +21,7 @@ for (const c of CASES) {
   assert(scenes.includes(`${c.id}(`), `${c.id} の絵がない`);
   assert(!c.cause[0].no && c.cause.slice(1).every(x => x.no && ids.includes(x.clue)), `${c.id}: 原因`);
   assert(c.words.some(w => w.k === 'good') && ['bad', 'silent'].every(k => c.words.filter(w => w.k === k).length === 1), `${c.id}: 一言`);
-  assert(c.words.every(w => w.after) && c.still && c.talk, c.id);
+  assert(c.words.every(w => w.after) && c.still && c.talk && (c.group !== 'heart' || c.learn), c.id);
   assert(!c.ahead[0].no && c.ahead[1].no, `${c.id}: 先に言う`);
   assert.strictEqual(c.clues.filter(x => x.mind).length, c.group === 'heart' ? 2 : 0, `${c.id}: 頭の中`);
   // 「まあいっか」だけが正解にならない

@@ -124,9 +124,9 @@
       if (st === 'silent') s += R(312, 130, 80, 84, '#fff3df') + P('M302 132L352 96L402 132Z', '#7b4f31') + R(340, 170, 26, 44, '#7b4f31', 2);
       s += mouse('sis', 176, 246, { angry: 'cry', calm: 'sad', good: 'calm', bad: 'angry', silent: 'cry' }[st]) + mouse('dad', 284, 252, { angry: 'wow', calm: 'calm', good: 'happy', bad: 'sad', silent: 'sad' }[st]);
       if (st === 'angry' || st === 'calm') s += bubble(150, 58, f.has('mind1'), swing(150, 78, .8), 168, 118) + bubble(308, 32, f.has('mind2'), C(296, 30, 11, '#f2b600') + C(301, 27, 10, '#fff') + R(314, 28, 18, 14, '#e4572e') + P('M310 29l13 -11l13 11Z', '#7b4f31'), 292, 82)
-        + R(338, 166, 54, 34, '#fff', 12) + P('M344 196l-8 12l18 -9Z', '#fff') + note(365, 187, '・・・', 13);
+        + R(338, 168, 34, 26, '#f4f1ea', 3) + P('M373 176h12l7 9v9h-19Z', '#3a86c8') + R(377, 179, 7, 6, '#dff0fa', 1) + C(349, 196, 6, K) + C(380, 196, 6, K) + C(349, 196, 2.5, '#ccc') + C(380, 196, 2.5, '#ccc') + note(362, 158, 'ブオーン', 13);
       if (st === 'good') s += R(188, 18, 86, 58, '#fff', 14) + P('M236 74l14 16l2 -18Z', '#fff') + swing(215, 66, .7) + `<text x="252" y="56" font-size="22" font-weight="800" fill="#e4572e" text-anchor="middle">日</text>` + heart(230, 150);
-      return { svg: s, spots: { mind1: [150, 58, 42], mind2: [308, 32, 42], chat: [365, 184, 32] } };
+      return { svg: s, spots: { mind1: [150, 58, 42], mind2: [308, 32, 42], truck: [364, 180, 32] } };
     },
   };
   const api = { SCENES, mouse };

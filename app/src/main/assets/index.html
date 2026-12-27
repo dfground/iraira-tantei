@@ -128,7 +128,7 @@ function cause() {
     document.querySelectorAll('#panel [data-i]').forEach(b => { if (out.has(+b.dataset.i)) { b.classList.add('no'); b.disabled = true; } });
     onPick(i => {
       if (i) { out.add(i); view(c.cause[i]); return; }
-      panel(h('{名推理|めいすいり}！') + `<p class="say">${rb(c.cause[0].t)}</p>` + (c.group === 'heart' ? minds() + `<p>${rb('{言|い}っていないことは、{相手|あいて}には{見|み}えないんだね。')}</p>` : `<p>${rb(`${c.who}のせいではなくて、{体|からだ}がつらかったんだね。`)}</p>`) + next());
+      panel(h('{名推理|めいすいり}！') + `<p class="say">${rb(c.cause[0].t)}</p>` + (c.group === 'heart' ? minds() + `<p>${rb(c.learn)}</p>` : `<p>${rb(`${c.who}のせいではなくて、{体|からだ}がつらかったんだね。`)}</p>`) + next());
       $('#next').onclick = calm;
     });
   };
