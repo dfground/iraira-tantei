@@ -26,17 +26,36 @@ with sync_playwright() as p:
         def pick(i): pg.click(f'#panel [data-i="{i}"]')
         def nxt(): pg.click("#next")
 
-        pg.goto(URL); look("home"); assert pg.locator("[data-case]").count() == 6
-        for n in range(6):
+        def sort(c, id=None):
+            """難事件: はずれを混ぜると戻され、役立つ3つで進む"""
+            off = [i for i, k in enumerate(c["clues"]) if k.get("off")]; use = [i for i in range(len(c["clues"])) if i not in off]
+            if not off: return
+            if id:
+                for i in (use[0], use[1], off[0]): pick(i)
+                look(id + "_2pick"); pick(use[2]); assert "3つまで" in pg.inner_text("#panel .say")
+                nxt(); assert pg.locator("#panel .no").count() == 1 and not pg.is_visible("#next"); look(id + "_2ng"); pick(use[2])
+            else:
+                for i in use: pick(i)
+            nxt(); assert pg.locator(".temp").count() == 1
+
+        def solve(c, id=None):
+            right = [i for i, x in enumerate(c["cause"]) if not x.get("no")]
+            for j, i in enumerate(right):
+                pick(i)
+                if j < len(right) - 1: assert pg.locator("#panel .hit").count() == j + 1; id and look(id + "_4b")
+            id and look(id + "_5"); nxt()
+
+        pg.goto(URL); look("home"); assert pg.locator("[data-case]").count() == 12
+        for n in range(12):
             c = pg.evaluate(f"CASES[{n}]"); id = c["id"]
             pg.click(f'[data-case="{n}"]'); look(id + "_1")
             for k in c["clues"]:
                 box = pg.locator(f'[data-clue="{k["id"]}"]').bounding_box()
                 assert min(box["width"], box["height"]) >= 44, (name, id, k["id"], box)
                 pg.locator(f'[data-clue="{k["id"]}"]').click()
-            assert pg.locator(".found").count() == 3, (name, id); look(id + "_2"); nxt()
+            assert pg.locator(".found").count() == len(c["clues"]), (name, id); look(id + "_2"); nxt(); sort(c, id)
             pick(n % 5 + 1); look(id + "_3"); nxt()
-            pick(1); assert pg.locator(".look").count() == 1; look(id + "_4"); pick(2); pick(0); look(id + "_5"); nxt()
+            pick(1); assert pg.locator(".look").count() == 1, (name, id); look(id + "_4"); pick(2); solve(c, id)
             pick(n % 3); look(id + "_6"); nxt()
             for i, x in enumerate(c["words"]):
                 if x["k"] != "good": pick(i); look(f"{id}_7{x['k']}"); nxt()
@@ -46,7 +65,7 @@ with sync_playwright() as p:
                 if j:  # もう1つの正解も最後まで通ることを見る
                     pg.click(f'[data-case="{n}"]')
                     for k in c["clues"]: pg.locator(f'[data-clue="{k["id"]}"]').click()
-                    nxt(); pick(1); nxt(); pick(0); nxt(); pick(0); nxt()
+                    nxt(); sort(c); pick(1); nxt(); solve(c); pick(0); nxt()
                 pick(i); look(f"{id}_8{j}"); nxt(); pick(1); look(id + "_9"); pick(0); look(id + "_9end"); nxt()
                 assert pg.is_visible("#home")
         # 何もない所を2回押すと、残りの手がかりが光る

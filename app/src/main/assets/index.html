@@ -42,7 +42,7 @@ rt{font-size:.52em;font-weight:500}
 .minds small{display:block;font-weight:500;font-size:14px}
 .pick{display:grid;gap:10px}
 .pick button{background:#f3f7f4;border:3px solid #8db3a2;border-radius:16px;padding:6px 14px 8px;min-height:58px;font-weight:800;line-height:1.8}
-.pick button:active{background:var(--sun)}.pick button.no{opacity:.5;border-style:dashed}
+.pick button:active{background:var(--sun)}.pick button[aria-pressed=true],.pick button.hit{background:var(--sun);border-color:var(--ink)}.pick button.no{opacity:.5;border-style:dashed}
 .temp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end}
 .temp button{border-radius:12px;text-align:center;font-weight:800;font-size:22px;padding:0;color:var(--ink);line-height:1.2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
 .temp button:nth-child(1){height:56px;background:#a9d6c0}.temp button:nth-child(2){height:70px;background:#d5e08a}.temp button:nth-child(3){height:84px;background:#ffd166}.temp button:nth-child(4){height:98px;background:#fb9a5b}.temp button:nth-child(5){height:112px;background:#e4572e;color:#fff}
@@ -69,19 +69,19 @@ const $ = s => document.querySelector(s);
 const rb = s => s.replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
 const plain = s => s.replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const STEPS = ['look', 'temp', 'cause', 'calm', 'words', 'after', 'ahead', 'talk'];
+const steps = () => ['look', ...(c.group === 'hard' ? ['sort'] : []), 'temp', 'cause', 'calm', 'words', 'after', 'ahead', 'talk'];
 let c, step, found, temp, hintTimer, misses;
 
 document.querySelectorAll('[data-r]').forEach(e => e.innerHTML = rb(e.dataset.r));
 $('#logo').innerHTML = mouse('sis', 66, 142, 'calm', { scale: 1.12 }) + '<path d="M108 108L132 136" stroke="#ffd166" stroke-width="11" stroke-linecap="round"/><circle cx="92" cy="90" r="25" fill="#ffffff66" stroke="#ffd166" stroke-width="7"/>';
-$('#groups').innerHTML = [['body', '{体|からだ}の{事件|じけん}'], ['heart', '{心|こころ}の{事件|じけん}']].map(([g, t]) => `<section class="grp"><h2>${rb(t)}</h2><div class="cards">${CASES.map((x, i) => x.group !== g ? '' : `<button data-case="${i}"><svg viewBox="0 0 400 260" aria-hidden="true">${SCENES[x.id]('angry', new Set()).svg}</svg><span>${rb(x.title)}</span></button>`).join('')}</div></section>`).join('');
+$('#groups').innerHTML = [['body', '{体|からだ}の{事件|じけん}'], ['heart', '{心|こころ}の{事件|じけん}'], ['hard', '{難事件|なんじけん}', '{手|て}がかりは5つ。{原因|げんいん}と{関係|かんけい}ないものも、まざっている。']].map(([g, t, p]) => `<section class="grp"><h2>${rb(t)}</h2>${p ? `<p>${rb(p)}</p>` : ''}<div class="cards">${CASES.map((x, i) => x.group !== g ? '' : `<button data-case="${i}"><svg viewBox="0 0 400 260" aria-hidden="true">${SCENES[x.id]('angry', new Set()).svg}</svg><span>${rb(x.title)}</span></button>`).join('')}</div></section>`).join('');
 document.querySelectorAll('[data-case]').forEach(b => b.onclick = () => start(+b.dataset.case));
 try { const v = window.Android && Android.getVersion(); if (v) $('#ver').textContent = 'v' + v; } catch (e) {}
 
 function show(id) { for (const x of ['home', 'play']) $('#' + x).hidden = x !== id; scrollTo(0, 0); }
 function home() { clearTimeout(hintTimer); show('home'); }
 function start(i) { c = CASES[i]; found = new Set(); misses = 0; $('#title').innerHTML = rb(c.title); show('play'); look(); }
-function at(s) { step = s; clearTimeout(hintTimer); $('#dots').innerHTML = STEPS.map((_, i) => `<i class="${i <= STEPS.indexOf(s) ? 'on' : ''}"></i>`).join(''); }
+function at(s) { step = s; clearTimeout(hintTimer); $('#dots').innerHTML = steps().map((_, i, a) => `<i class="${i <= a.indexOf(s) ? 'on' : ''}"></i>`).join(''); }
 function draw(st, spots) {
   const s = SCENES[c.id](st, found);
   $('#stage').innerHTML = `<svg viewBox="0 0 400 260" role="${spots ? 'group' : 'img'}" aria-label="${plain(c.title)}の絵">${s.svg}${spots ? c.clues.map(k => { const p = s.spots[k.id]; return `<g class="spot ${found.has(k.id) ? 'found' : ''}" data-clue="${k.id}" role="button" tabindex="0" aria-label="手がかり"><circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/></g>`; }).join('') : ''}</svg>`;
@@ -96,9 +96,9 @@ const order = a => mix(a.map((x, i) => [i, x.t || x.label]));
 // 1. 調べる ---
 function look(msg) {
   at('look'); draw('angry', true);
-  const all = found.size === 3;
-  panel(`<p>${rb(c.intro)}</p>` + (all ? '' : h('{絵|え}の{中|なか}をタップして、{手|て}がかりを3つ{見|み}つけよう。')) + notes() + (msg ? `<p class="say">${rb(msg)}</p>` : '') + (all ? next() : ''));
-  if (all) { $('#next').onclick = thermo; return; }
+  const all = found.size === c.clues.length;
+  panel(`<p>${rb(c.intro)}</p>` + (all ? '' : h('{絵|え}の{中|なか}をタップして、{手|て}がかりを' + c.clues.length + 'つ{見|み}つけよう。')) + notes() + (msg ? `<p class="say">${rb(msg)}</p>` : '') + (all ? next() : ''));
+  if (all) { $('#next').onclick = c.group === 'hard' ? sort : thermo; return; }
   const hint = () => document.querySelectorAll('.spot:not(.found)').forEach(e => e.classList.add('hint'));
   if (misses >= 2) hint(); else hintTimer = setTimeout(hint, 12000);
   document.querySelectorAll('.spot').forEach(e => {
@@ -106,6 +106,22 @@ function look(msg) {
     e.onclick = hit; e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hit(ev); } };
   });
   $('#stage>svg').onclick = () => { misses++; look('そこには{何|なに}もなさそう。ほかも{調|しら}べてみよう。'); };
+}
+// 難事件だけ: 原因を考えるのに役立つ手がかりを3つ選ぶ ---
+function sort() {
+  at('sort'); draw('angry');
+  const on = new Set(), out = new Set(), list = mix(c.clues.map((x, i) => [i, x.text]));
+  const view = msg => {
+    panel(h('{原因|げんいん}を{考|かんが}えるのに{役立|やくだ}つ{手|て}がかりを、3つえらぼう。') + (msg ? `<p class="say">${rb(msg)}</p>` : '') + picks(list) + (on.size === 3 ? next('これで{推理|すいり}する') : ''));
+    onPick(i => { if (on.has(i)) on.delete(i); else if (on.size < 3) on.add(i); else { view('3つまでだよ。かえるときは、えらんだものをもう{一度|いちど}タップしてね。'); return; } view(); });
+    document.querySelectorAll('#panel [data-i]').forEach(b => { const i = +b.dataset.i; b.setAttribute('aria-pressed', on.has(i)); if (out.has(i)) { b.classList.add('no'); b.disabled = true; } });
+    if (on.size === 3) $('#next').onclick = () => {
+      const bad = [...on].filter(i => c.clues[i].off);
+      if (!bad.length) { thermo(); return; }
+      bad.forEach(i => { on.delete(i); out.add(i); }); view(c.clues[bad[0]].off + '{別|べつ}の{手|て}がかりをえらぼう。');
+    };
+  };
+  view();
 }
 // 2. 温度計 ---
 function thermo() {
@@ -118,17 +134,20 @@ function thermo() {
   });
 }
 const bar = n => `<div class="bar" role="img" aria-label="イライラ ${n}"><i style="width:${n * 20}%;background:${['#7cc3a2', '#bccb5c', '#ffd166', '#fb9a5b', '#e4572e'][n - 1]}"></i></div>`;
-const minds = mark => c.group !== 'heart' ? '' : `<div class="minds">${c.clues.filter(k => k.mind).map((k, i) => `<div class="${mark === k.id ? 'look' : ''}"><small>${rb((i ? c.who : 'お{姉|ねえ}ちゃん') + 'の{頭|あたま}の{中|なか}')}</small>${rb(k.mind)}</div>`).join('')}</div>`;
+const facing = () => c.clues.filter(k => k.mind).length === 2;
+const minds = mark => !facing() ? '' : `<div class="minds">${c.clues.filter(k => k.mind).map((k, i) => `<div class="${mark === k.id ? 'look' : ''}"><small>${rb((i ? c.who : 'お{姉|ねえ}ちゃん') + 'の{頭|あたま}の{中|なか}')}</small>${rb(k.mind)}</div>`).join('')}</div>`;
 // 3. 原因を当てる ---
 function cause() {
   at('cause'); draw('angry');
-  const list = order(c.cause), out = new Set();
+  const list = order(c.cause), out = new Set(), hit = new Set(), right = c.cause.filter(x => !x.no);
   const view = wrong => {
-    panel(h('イライラの{本当|ほんとう}の{原因|げんいん}は、どれ？') + minds(wrong && wrong.clue) + notes(wrong && wrong.clue, c.clues.filter(k => !k.mind)) + (wrong ? `<p class="say">${rb(wrong.no)}</p>` : '') + picks(list));
-    document.querySelectorAll('#panel [data-i]').forEach(b => { if (out.has(+b.dataset.i)) { b.classList.add('no'); b.disabled = true; } });
+    const say = wrong ? wrong.no : hit.size ? '1つ{見|み}つけた！もう1つは、どれ？' : '';
+    panel(h('イライラの{本当|ほんとう}の{原因|げんいん}は、どれ？' + (right.length > 1 ? '2つえらぼう。' : '')) + minds(wrong && wrong.clue) + notes(wrong && wrong.clue, c.clues.filter(k => !k.off && !(k.mind && facing()))) + (say ? `<p class="say">${rb(say)}</p>` : '') + picks(list));
+    document.querySelectorAll('#panel [data-i]').forEach(b => { const i = +b.dataset.i; if (out.has(i) || hit.has(i)) { b.classList.add(hit.has(i) ? 'hit' : 'no'); b.disabled = true; } });
     onPick(i => {
-      if (i) { out.add(i); view(c.cause[i]); return; }
-      panel(h('{名推理|めいすいり}！') + `<p class="say">${rb(c.cause[0].t)}</p>` + (c.group === 'heart' ? minds() + `<p>${rb(c.learn)}</p>` : `<p>${rb(`${c.who}のせいではなくて、{体|からだ}がつらかったんだね。`)}</p>`) + next());
+      if (c.cause[i].no) { out.add(i); view(c.cause[i]); return; }
+      hit.add(i); if (hit.size < right.length) { view(); return; }
+      panel(h('{名推理|めいすいり}！') + right.map(x => `<p class="say">${rb(x.t)}</p>`).join('') + (c.learn ? minds() + `<p>${rb(c.learn)}</p>` : `<p>${rb(`${c.who}のせいではなくて、{体|からだ}がつらかったんだね。`)}</p>`) + next());
       $('#next').onclick = calm;
     });
   };
