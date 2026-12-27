@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const A = path.join(__dirname, '../app/src/main/assets');
 const { CASES, CALM } = require(path.join(A, 'cases.js'));
 const scenes = fs.readFileSync(path.join(A, 'scenes.js'), 'utf8');
-const KANJI = /[\u3400-\u9fff々]/;
+const KANJI = /[一-龠々]/;
 const ruby = (s, at) => {
   assert(!KANJI.test(s.replace(/\{[^|{}]+\|[ぁ-んー]+\}/g, '')), `ふりがなの抜け: ${at}: ${s}`);
   assert(!/[{}|]/.test(s.replace(/\{[^|{}]+\|[ぁ-んー]+\}/g, '')), `ふりがなの書き方: ${at}: ${s}`);
